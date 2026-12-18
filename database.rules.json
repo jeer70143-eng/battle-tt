@@ -1,0 +1,191 @@
+{
+  "rules": {
+    ".read": "root.child('admins').child(auth.uid).val() === true",
+    ".write": "root.child('admins').child(auth.uid).val() === true",
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "staff": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "usernames": {
+      "$name": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() && newData.child('uid').val() === auth.uid || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true))",
+        ".validate": "newData.hasChildren(['uid','username']) && newData.child('uid').isString()"
+      }
+    },
+    "referralCodes": {
+      "$code": {
+        ".read": true,
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+      }
+    },
+    "users": {
+      ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid || auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('winBalance').val() === 0 && newData.child('joinBalance').val() === 0 && !newData.hasChild('admin') && !newData.hasChild('role') || auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true))",
+        "winBalance": {
+          ".write": "auth != null && auth.uid === $uid && (!data.exists() && newData.val() === 0 || data.exists() && newData.isNumber() && newData.val() <= data.val() && newData.val() >= 0)||(root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true)"
+        },
+        "joinBalance": {
+          ".write": "auth != null && auth.uid === $uid && (!data.exists() && newData.val() === 0 || data.exists() && newData.isNumber() && newData.val() <= data.val() && newData.val() >= 0)||(root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true)"
+        },
+        "$f": {
+          ".write": "auth != null && auth.uid === $uid && ($f === 'fullName' || $f === 'name' || $f === 'mobile' || $f === 'inGameName' || $f === 'avatarUrl' || $f === 'photoURL' || $f === 'dob' || $f === 'gender' || $f === 'updatedAt' || $f === 'fcmToken' || $f === 'notificationSettings' || $f === 'displayName')"
+        }
+      }
+    },
+    "gameModes": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_games').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true))"
+    },
+    "matches": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "status",
+        "gameMode"
+      ],
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true))",
+      "$mid": {
+        "slots": {
+          "$key": {
+            ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid && newData.parent().parent().parent().parent().child('matchRegs').child($mid).child($key).child('userId').val() === auth.uid"
+          }
+        }
+      }
+    },
+    "matchRooms": {
+      "$mid": {
+        ".read": "auth != null && (root.child('matchPlayers').child($mid).child(auth.uid).val() === true || root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true))",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true))"
+      }
+    },
+    "matchPlayers": {
+      "$mid": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === true && newData.parent().parent().parent().child('userRegs').child(auth.uid).exists()"
+        }
+      }
+    },
+    "matchRegs": {
+      ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true))",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true))",
+      "$mid": {
+        "$key": {
+          ".read": "auth != null && data.child('userId').val() === auth.uid",
+          ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'joined' && root.child('matches').child($mid).child('status').val() === 'upcoming' && newData.child('entryFee').val() === (root.child('matches').child($mid).child('entryFee').exists() ? root.child('matches').child($mid).child('entryFee').val() : (root.child('matches').child($mid).child('entry_fee').exists() ? root.child('matches').child($mid).child('entry_fee').val() : 0)) && ((root.child('matches').child($mid).child('entryFee').exists() ? root.child('matches').child($mid).child('entryFee').val() : (root.child('matches').child($mid).child('entry_fee').exists() ? root.child('matches').child($mid).child('entry_fee').val() : 0)) === 0 || (root.child('users').child(auth.uid).child('joinBalance').val() + root.child('users').child(auth.uid).child('winBalance').val()) - (newData.parent().parent().parent().child('users').child(auth.uid).child('joinBalance').val() + newData.parent().parent().parent().child('users').child(auth.uid).child('winBalance').val()) === (root.child('matches').child($mid).child('entryFee').exists() ? root.child('matches').child($mid).child('entryFee').val() : (root.child('matches').child($mid).child('entry_fee').exists() ? root.child('matches').child($mid).child('entry_fee').val() : 0)))"
+        }
+      }
+    },
+    "userRegs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true))",
+        "$rid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('userId').val() === auth.uid"
+        }
+      }
+    },
+    "matchResults": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true))"
+    },
+    "leaderboard": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_matches').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true))"
+    },
+    "deposits": {
+      ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending' && newData.child('amount').isNumber() && newData.child('amount').val() > 0"
+        }
+      }
+    },
+    "withdrawals": {
+      ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending' && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('amount').val() <= root.child('users').child(auth.uid).child('winBalance').val()",
+          "status": {
+            ".write": "auth != null && auth.uid === $uid && data.val() === 'pending' && newData.val() === 'cancelled'"
+          }
+        }
+      }
+    },
+    "transactions": {
+      ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "referrals": {
+      ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true))",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_wallet').val() === true))",
+      "$ref": {
+        ".read": "auth != null && auth.uid === $ref",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('status').val() === 'pending'"
+        }
+      }
+    },
+    "notifications": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_cms').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_users').val() === true))"
+    },
+    "settings": {
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_cms').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_settings').val() === true) || (root.child('staff').child(auth.uid).child('active').val() === true && root.child('staff').child(auth.uid).child('permissions').child('manage_payment_config').val() === true))",
+      "maintenance_mode": {
+        ".read": true
+      },
+      "privacy_policy": {
+        ".read": true
+      },
+      "terms_of_service": {
+        ".read": true
+      },
+      "social_links": {
+        ".read": true
+      },
+      "general": {
+        ".read": true
+      },
+      "allow_only_google_signup": {
+        ".read": true
+      },
+      "about_app": {
+        ".read": true
+      },
+      "app": {
+        ".read": true
+      },
+      "$k": {
+        ".read": "auth != null"
+      }
+    },
+    "adminSettings": {
+      ".read": "root.child('admins').child(auth.uid).val() === true",
+      ".write": "root.child('admins').child(auth.uid).val() === true"
+    },
+    "auditLogs": {
+      ".read": "root.child('admins').child(auth.uid).val() === true",
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.child('actorId').val() === auth.uid && (root.child('admins').child(auth.uid).val() === true || root.child('staff').child(auth.uid).child('active').val() === true)"
+      }
+    }
+  }
+}
